@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251d">
+<meta name="description" content="TrackIt — simple personal money tracking.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>TrackIt</title>
+<style>
+:root{--bg:#0c1511;--panel:#14231b;--panel2:#1a2d23;--text:#f2f7f3;--muted:#a6b8ac;--green:#55d68b;--line:#294236;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;background:#10251d;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:12px}
+main{padding:16px;max-width:680px;margin:auto;padding-bottom:100px}.balance{background:linear-gradient(135deg,#173c2b,#1b5a3b);border-radius:22px;padding:20px;margin-bottom:16px}
+.balance small{color:#c5e8d2}.amount{font-size:34px;font-weight:800;margin:6px 0 14px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#ffffff13;padding:12px;border-radius:14px}.stat b{display:block;font-size:19px;margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.card h2{font-size:17px;margin:0 0 12px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,select,button{font:inherit}input,select{width:100%;background:#0d1912;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px}
+button{border:0;border-radius:12px;padding:12px 15px;background:var(--green);color:#092015;font-weight:750;min-height:44px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#512727;color:#ffe2e2}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.tabs{position:fixed;bottom:0;left:0;right:0;background:#102019f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:3}
+.tabs button{background:transparent;color:var(--muted);padding:8px 6px;font-size:12px;min-height:48px;flex:1}.tabs button.active{color:var(--green)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item small{display:block;color:var(--muted);margin-top:3px}.positive{color:var(--green)}.negative{color:var(--red)}
+.hidden{display:none!important}.muted{color:var(--muted)}.notice{font-size:12px;color:var(--muted);line-height:1.5}.pill{display:inline-block;border:1px solid var(--line);padding:4px 9px;border-radius:99px;font-size:12px;color:var(--green)}
+.goalbar{height:9px;background:#263a2e;border-radius:20px;overflow:hidden;margin:9px 0}.goalbar i{display:block;height:100%;background:var(--green)}
+</style>
+</head>
+<body>
+<header><div class="brand">Track<span>It</span></div><div class="sub">Your money, less mysterious.</div></header>
+<main>
+<section id="home">
+ <div class="balance"><small>Current balance</small><div class="amount" id="balance">£0.00</div><div class="stats"><div class="stat"><small>Income</small><b id="income">£0.00</b></div><div class="stat"><small>Expenses</small><b id="expenses">£0.00</b></div></div></div>
+ <div class="card"><h2>Quick add</h2><div class="row"><button onclick="setType('income')">＋ Income</button><button class="secondary" onclick="setType('expense')">− Expense</button></div><div id="quickForm" class="hidden"><label>Description</label><input id="desc" placeholder="e.g. Pocket money"><label>Amount</label><input id="amount" type="number" min="0" step=".01" placeholder="0.00"><label>Category</label><select id="category"><option>Other</option><option>Food</option><option>Travel</option><option>Games</option><option>Shopping</option><option>Gift</option><option>Savings</option></select><div class="row" style="margin-top:12px"><button onclick="addTransaction()">Save</button><button class="secondary" onclick="hideForm()">Cancel</button></div></div></div>
+ <div class="card"><h2>Recent activity</h2><div id="recent" class="muted">No transactions yet. Add your first one above.</div></div>
+</section>
+<section id="activity" class="hidden"><div class="card"><h2>All activity</h2><input id="search" placeholder="Search transactions…" oninput="renderTransactions()"><div id="allTransactions"></div></div></section>
+<section id="goals" class="hidden"><div class="card"><h2>Savings goals</h2><label>Goal name</label><input id="goalName" placeholder="e.g. New headphones"><div class="row"><div><label>Target</label><input id="goalTarget" type="number" min="0" placeholder="100"></div><div><label>Saved so far</label><input id="goalSaved" type="number" min="0" placeholder="0"></div></div><button style="width:100%;margin-top:12px" onclick="addGoal()">Add goal</button></div><div id="goalList"></div></section>
+<section id="premium" class="hidden"><div class="card"><span class="pill">TRACKIT PREMIUM</span><h2 style="margin-top:12px">More control over your money</h2><p class="muted">Premium is planned at £1.50 one-time. Payments are not connected in this demo, so no charge can be made.</p><button style="width:100%" onclick="unlockPremium()">Preview Premium features</button><p class="notice" id="premiumStatus"></p></div><div class="card"><h2>Currency converter</h2><p class="notice">Premium preview. Enter an exchange rate yourself; rates are not live.</p><label>Amount</label><input id="convertAmount" type="number" value="1" min="0"><div class="row"><div><label>From</label><select id="fromCur"></select></div><div><label>To</label><select id="toCur"></select></div></div><label>Rate (1 unit of From = ? To)</label><input id="rate" type="number" min="0" step="any" value="1"><button style="width:100%;margin-top:12px" onclick="convert()">Convert</button><h2 id="conversionResult" style="margin-top:14px">—</h2></div></section>
+<section id="settings" class="hidden"><div class="card"><h2>Settings</h2><label>Display currency</label><select id="currency" onchange="saveSettings()"></select><p class="notice">Changing the display currency changes the symbol only. It does not convert amounts you've already entered.</p><label>Appearance</label><select id="appearance" onchange="setAppearance()"><option value="dark">Dark green</option><option value="light">Light</option></select><label>Data backup</label><div class="row"><button class="secondary" onclick="exportData()">Export backup</button><button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button></div><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"><p class="notice">Your data is stored on this device in this browser. Export a backup before clearing browser data or changing phones.</p><button class="danger" style="width:100%" onclick="resetData()">Delete all app data</button></div><div class="card"><h2>About</h2><p class="notice">TrackIt is a personal tracking tool, not a bank. It does not connect to bank accounts or move money.</p><p class="notice">Version 1.0 · Offline-capable web app</p></div></section>
+</main>
+<nav class="tabs"><button class="active" onclick="showTab('home',this)">⌂<br>Home</button><button onclick="showTab('activity',this)">≡<br>Activity</button><button onclick="showTab('goals',this)">◎<br>Goals</button><button onclick="showTab('premium',this)">★<br>Premium</button><button onclick="showTab('settings',this)">⚙<br>Settings</button></nav>
+<script>
+const currencies={GBP:'£',USD:'$',EUR:'€',INR:'₹',JPY:'¥',CAD:'C$',AUD:'A$',CHF:'Fr',NZD:'NZ$',AED:'د.إ'};
+let data=JSON.parse(localStorage.getItem('trackit-data')||'{"transactions":[],"goals":[],"currency":"GBP","appearance":"dark","premium":false}');
+let formType='expense';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('trackit-data',JSON.stringify(data));render()}
+function money(n){return (currencies[data.currency]||'')+Number(n||0).toFixed(2)}
+function showTab(id,btn){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
+function setType(t){formType=t;$('quickForm').classList.remove('hidden');$('desc').focus()}
+function hideForm(){$('quickForm').classList.add('hidden')}
+function addTransaction(){let d=$('desc').value.trim(),a=Number($('amount').value);if(!d||!Number.isFinite(a)||a<=0){alert('Enter a description and an amount above zero.');return}data.transactions.unshift({id:Date.now(),description:d,amount:a,type:formType,category:$('category').value,date:new Date().toISOString()});$('desc').value='';$('amount').value='';hideForm();save()}
+function deleteTransaction(id){if(confirm('Delete this transaction?')){data.transactions=data.transactions.filter(x=>x.id!==id);save()}}
+function transactionHTML(t){return `<div class="item"><div>${escapeHTML(t.description)}<small>${escapeHTML(t.category)} · ${new Date(t.date).toLocaleDateString()}</small></div><div style="text-align:right"><b class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b><br><button class="secondary" style="padding:4px 8px;min-height:30px;font-size:12px;margin-top:5px" onclick="deleteTransaction(${t.id})">Delete</button></div></div>`}
+function renderTransactions(){let q=($('search')?.value||'').toLowerCase(),arr=data.transactions.filter(t=>(t.description+' '+t.category).toLowerCase().includes(q));$('allTransactions').innerHTML=arr.length?arr.map(transactionHTML).join(''):'<p class="muted">No matching transactions.</p>'}
+function addGoal(){let n=$('goalName').value.trim(),t=Number($('goalTarget').value),s=Number($('goalSaved').value||0);if(!n||t<=0||s<0){alert('Enter a goal name and valid target.');return}data.goals.push({id:Date.now(),name:n,target:t,saved:s});$('goalName').value='';$('goalTarget').value='';$('goalSaved').value='';save()}
+function deleteGoal(id){if(confirm('Delete this goal?')){data.goals=data.goals.filter(g=>g.id!==id);save()}}
+function unlockPremium(){data.premium=true;save();$('premiumStatus').textContent='Premium preview unlocked on this device. No payment was taken.'}
+function convert(){if(!data.premium){$('conversionResult').textContent='Unlock Premium preview first.';return}let a=Number($('convertAmount').value),r=Number($('rate').value);if(a<0||r<=0){$('conversionResult').textContent='Enter a valid amount and rate.';return}$('conversionResult').textContent=currencies[$('toCur').value]+(a*r).toFixed(2)}
+function saveSettings(){data.currency=$('currency').value;save()}
+function setAppearance(){data.appearance=$('appearance').value;save()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trackit-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.transactions)||!Array.isArray(x.goals))throw Error();data={...data,...x};save();alert('Backup imported.')}catch{alert('That backup file is not valid.')}};r.readAsText(f)}
+function resetData(){if(confirm('Permanently delete all TrackIt data on this device?')){localStorage.removeItem('trackit-data');data={transactions:[],goals:[],currency:'GBP',appearance:'dark',premium:false};save()}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initSelects(){for(let id of ['currency','fromCur','toCur'])$(id).innerHTML=Object.keys(currencies).map(c=>`<option value="${c}">${c} (${currencies[c]})</option>`).join('');$('currency').value=data.currency;$('fromCur').value='GBP';$('toCur').value='EUR';$('appearance').value=data.appearance}
+function render(){let inc=data.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),out=data.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);$('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expenses').textContent=money(out);$('recent').innerHTML=data.transactions.length?data.transactions.slice(0,5).map(transactionHTML).join(''):'No transactions yet. Add your first one above.';if($('allTransactions'))renderTransactions();$('goalList').innerHTML=data.goals.map(g=>{let p=Math.min(100,g.saved/g.target*100);return `<div class="card"><div class="item"><b>${escapeHTML(g.name)}</b><button class="secondary" onclick="deleteGoal(${g.id})">Delete</button></div><div>${money(g.saved)} of ${money(g.target)}</div><div class="goalbar"><i style="width:${p}%"></i></div><small class="muted">${p.toFixed(0)}% saved</small></div>`}).join('')||'<p class="muted">No goals yet.</p>';$('premiumStatus').textContent=data.premium?'Premium preview is unlocked on this device.':'Premium preview is locked.';document.documentElement.dataset.theme=data.appearance;if(data.appearance==='light'){document.documentElement.style.setProperty('--bg','#f2f7f3');document.documentElement.style.setProperty('--panel','#ffffff');document.documentElement.style.setProperty('--panel2','#e4eee7');document.documentElement.style.setProperty('--text','#14231b');document.documentElement.style.setProperty('--muted','#53675a');document.documentElement.style.setProperty('--line','#d2e1d6')}else{document.documentElement.style.setProperty('--bg','#0c1511');document.documentElement.style.setProperty('--panel','#14231b');document.documentElement.style.setProperty('--panel2','#1a2d23');document.documentElement.style.setProperty('--text','#f2f7f3');document.documentElement.style.setProperty('--muted','#a6b8ac');document.documentElement.style.setProperty('--line','#294236')}}
+initSelects();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
